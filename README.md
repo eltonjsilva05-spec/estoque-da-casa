@@ -41,7 +41,7 @@ Baixe os arquivos da versão mais recente na página de **Releases** deste repos
 | Aparelho | Arquivo |
 | --- | --- |
 | Celular Android | `EstoqueDaCasa-Android.apk` |
-| PC Windows | `EstoqueDaCasa-Windows-Instalador.exe` |
+| PC Windows | `EstoqueDaCasa-Windows-Instalador-v<versão>.exe` |
 
 ### Android
 
@@ -53,7 +53,7 @@ Requer Android 7.0 (API 24) ou mais recente.
 
 ### Windows
 
-1. Baixe e execute `EstoqueDaCasa-Windows-Instalador.exe`.
+1. Baixe e execute `EstoqueDaCasa-Windows-Instalador-v<versão>.exe`.
 2. O instalador não tem assinatura digital de empresa, então o **SmartScreen** do Windows pode mostrar um aviso de "aplicativo não reconhecido". Clique em **Mais informações → Executar assim mesmo**.
 3. O assistente instala **só para o seu usuário** (não pede senha de administrador), cria atalhos na área de trabalho e no menu Iniciar e inclui desinstalador.
 
@@ -110,7 +110,7 @@ bash scripts/build-android.sh
 
 # Instalador Windows (requer Node.js 18+ e makensis/NSIS no PATH)
 bash scripts/build-windows.sh
-# -> dist/EstoqueDaCasa-Windows-Instalador.exe
+# -> dist/EstoqueDaCasa-Windows-Instalador-v<versão>.exe
 ```
 
 O repositório também traz **GitHub Actions**: o workflow de CI roda os testes e compila o APK e o instalador a cada push/pull request, e o workflow de release publica os dois arquivos numa release do GitHub quando uma tag `v*` (ex.: `v1.0.0`) é enviada.
