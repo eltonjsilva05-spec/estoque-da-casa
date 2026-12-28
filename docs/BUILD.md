@@ -7,7 +7,7 @@ Como compilar o APK Android e o instalador do Windows a partir do código-fonte,
 | Artefato | Script | Saída padrão |
 | --- | --- | --- |
 | APK Android | `scripts/build-android.sh` | `dist/EstoqueDaCasa-Android.apk` |
-| Instalador Windows | `scripts/build-windows.sh` | `dist/EstoqueDaCasa-Windows-Instalador.exe` |
+| Instalador Windows | `scripts/build-windows.sh` | `dist/EstoqueDaCasa-Windows-Instalador-v<versão>.exe` |
 
 Os dois scripts são em Bash e rodam em Linux/macOS (no Windows, use WSL ou Git Bash). Eles geram os ícones automaticamente se faltarem e aceitam um caminho de saída alternativo como primeiro argumento.
 
