@@ -4,11 +4,11 @@
 ;   -DICON_FILE=<icon.ico> -DESTIMATED_SIZE_KB=<tamanho instalado em KB>
 Unicode True
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor zlib
 
 !define APP_NAME "Estoque da Casa"
 !define APP_EXE "Estoque da Casa.exe"
-!define APP_VERSION "1.0.0"
+!define APP_VERSION "1.0.1"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\EstoqueDaCasa"
 
 Name "${APP_NAME}"
@@ -19,13 +19,16 @@ Icon "${ICON_FILE}"
 UninstallIcon "${ICON_FILE}"
 BrandingText "${APP_NAME} ${APP_VERSION}"
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.0.1.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "FileDescription" "Instalador do ${APP_NAME}"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "CompanyName" "${APP_NAME}"
 VIAddVersionKey "LegalCopyright" "${APP_NAME}"
+VIAddVersionKey "OriginalFilename" "EstoqueDaCasa-Windows-Instalador-v${APP_VERSION}.exe"
+VIAddVersionKey "InternalName" "${APP_NAME}"
+VIAddVersionKey "Comments" "Instalador do ${APP_NAME} - estoque de compras de mercado, offline"
 
 !include "MUI2.nsh"
 !define MUI_ABORTWARNING
@@ -44,10 +47,8 @@ VIAddVersionKey "LegalCopyright" "${APP_NAME}"
 
 Section "Instalar" SecInstall
   SetShellVarContext current
-  ; Fecha o app se estiver aberto, para poder atualizar os arquivos.
-  nsExec::Exec 'taskkill /IM "${APP_EXE}" /F'
-  Pop $0
-  Sleep 500
+  ; Se o app estiver aberto, feche-o antes de atualizar:
+  ; o instalador avisa se algum arquivo estiver em uso.
 
   SetOutPath "$INSTDIR"
   File /r "${APP_DIR}/*"
@@ -74,9 +75,7 @@ SectionEnd
 
 Section "Uninstall"
   SetShellVarContext current
-  nsExec::Exec 'taskkill /IM "${APP_EXE}" /F'
-  Pop $0
-  Sleep 500
+  ; Feche o app antes de desinstalar, se ele estiver aberto.
 
   RMDir /r "$INSTDIR"
   Delete "$DESKTOP\${APP_NAME}.lnk"
