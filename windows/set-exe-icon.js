@@ -4,6 +4,8 @@ const fs = require("fs");
 const ResEdit = require("resedit");
 
 const [exePath, icoPath] = process.argv.slice(2);
+const pkg = require("./package.json");
+const [vMaj, vMin, vPatch] = pkg.version.split(".").map(Number);
 if (!exePath || !icoPath) {
   console.error("uso: node set-exe-icon.js <exe> <ico>");
   process.exit(1);
@@ -21,17 +23,17 @@ ResEdit.Resource.IconGroupEntry.replaceIconsForResource(
 
 const vi = ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
 if (vi) {
-  vi.setFileVersion(1, 0, 0, 0, 1033);
-  vi.setProductVersion(1, 0, 0, 0, 1033);
+  vi.setFileVersion(vMaj, vMin, vPatch, 0, 1033);
+  vi.setProductVersion(vMaj, vMin, vPatch, 0, 1033);
   vi.setStringValues({ lang: 1033, codepage: 1200 }, {
     CompanyName: "Estoque da Casa",
     FileDescription: "Estoque da Casa",
-    FileVersion: "1.0.0",
+    FileVersion: pkg.version,
     InternalName: "Estoque da Casa",
     LegalCopyright: "Estoque da Casa",
     OriginalFilename: "Estoque da Casa.exe",
     ProductName: "Estoque da Casa",
-    ProductVersion: "1.0.0",
+    ProductVersion: pkg.version,
   });
   vi.outputToResourceEntries(res.entries);
 }
