@@ -5,7 +5,7 @@ O Estoque da Casa é distribuído em dois arquivos, publicados na página de **R
 | Aparelho | Arquivo | Requisito |
 | --- | --- | --- |
 | Celular Android | `EstoqueDaCasa-Android.apk` | Android 7.0 (API 24) ou mais recente |
-| PC Windows | `EstoqueDaCasa-Windows-Instalador.exe` | Windows 10/11 de 64 bits |
+| PC Windows | `EstoqueDaCasa-Windows-Instalador-v<versão>.exe` | Windows 10/11 de 64 bits |
 
 > Baixe os instaladores **somente** da página de Releases deste repositório (ou compile você mesmo a partir do código-fonte — veja [BUILD.md](BUILD.md)). Arquivos recebidos por outros canais podem ter sido alterados.
 
@@ -30,7 +30,7 @@ Baixe o APK novo e instale por cima do atual, do mesmo jeito. Os seus dados são
 
 ## Windows
 
-1. Baixe o `EstoqueDaCasa-Windows-Instalador.exe` da release.
+1. Baixe o `EstoqueDaCasa-Windows-Instalador-v<versão>.exe` da release.
 2. Execute o instalador. Como ele **não tem assinatura digital de empresa**, o SmartScreen do Windows pode mostrar a tela "O Windows protegeu o seu PC / aplicativo não reconhecido". Clique em **Mais informações** e depois em **Executar assim mesmo**.
 3. Siga o assistente de instalação (em português). Você pode escolher a pasta; o padrão é a sua pasta de programas do usuário.
 4. Ao final, o instalador oferece abrir o app e cria atalhos na **área de trabalho** e no **menu Iniciar**.
@@ -59,3 +59,23 @@ Instaladores sem assinatura digital às vezes são sinalizados por heurística. 
 
 **Instalei, mas o estoque está vazio**
 É o esperado: o app começa vazio, sem itens de exemplo. Cadastre os seus itens ou importe um backup de outro aparelho ([BACKUP.md](BACKUP.md)).
+
+
+## Se o Windows Defender bloquear o instalador
+
+O instalador não tem assinatura digital paga, e o Windows Defender pode
+colocá-lo em quarentena por detecção heurística (falso positivo) — foi o
+que aconteceu com a v1.0.0 em um PC real. A partir da v1.0.1 o instalador
+foi refeito de forma mais padrão para reduzir esse risco.
+
+Se acontecer com você:
+
+1. **Não desative o Defender.** Abra *Segurança do Windows > Proteção
+   contra vírus e ameaças > Histórico de proteção* e anote o nome exato
+   da ameaça detectada.
+2. Baixe de novo o instalador mais recente da release oficial e confira
+   se o nome do arquivo é o esperado.
+3. Se preferir não instalar, use a **versão portátil**
+   (`EstoqueDaCasa-Windows-Portatil-v<versão>.zip`): extraia a pasta
+   inteira e abra `Estoque da Casa.exe`. Os dados ficam no mesmo lugar
+   da versão instalada.
