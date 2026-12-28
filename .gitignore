@@ -1,0 +1,44 @@
+# --- Segredos e assinatura (NUNCA versionar) ---
+keystore/
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore-password.txt
+*-password.txt
+.env
+.env.*
+
+# --- Ferramentas baixadas localmente ---
+tools/
+
+# --- Dependências ---
+node_modules/
+
+# --- Saídas de build ---
+dist/
+build/
+android/build/
+windows/dist/
+windows/app/
+*.apk
+*.aab
+*.exe
+*.idsig
+*.zip
+
+# --- Arquivos gerados no build (ícones e cópia do HTML) ---
+# Os ícones são gerados por scripts/make-icons.py (requer Pillow).
+android/assets/index.html
+android/res/mipmap-*/ic_launcher.png
+windows/icon.ico
+windows/icon.png
+
+# --- Sistema operacional e editores ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+*.log
