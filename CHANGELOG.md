@@ -7,6 +7,23 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [1.0.1] - 2026-12-28
+
+### Corrigido
+
+- Instalador do Windows refeito para reduzir falso positivo do Windows
+  Defender (a v1.0.0 foi colocada em quarentena como "Cavalo de Tróia" em
+  um PC real, detecção heurística sobre o arquivo do instalador):
+  removidos os comandos `taskkill` do instalador/desinstalador, compressão
+  trocada de LZMA sólida para zlib e informações de versão completadas.
+  O instalador continua sem assinatura digital, então o SmartScreen pode
+  avisar e nenhum falso positivo pode ser descartado por completo.
+
+### Adicionado
+
+- Versão portátil para Windows (`EstoqueDaCasa-Windows-Portatil-v1.0.1.zip`):
+  extrair a pasta e abrir o `.exe`, sem instalar.
+
 ## [1.0.0] - 2026-12-28
 
 Primeira versão pública.
