@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estoque da Casa</title>
+<style>
+:root{
+  --bg:#f4f6f3; --card:#ffffff; --ink:#1d2a22; --muted:#61706a; --line:#dde5df;
+  --brand:#1e7a4f; --brand-dark:#155c3a; --brand-soft:#e3f2e9;
+  --warn:#b45309; --warn-soft:#fdf0e0; --danger:#b3261e; --danger-soft:#fbe9e7;
+  --radius:14px; --shadow:0 1px 3px rgba(20,40,30,.08),0 4px 14px rgba(20,40,30,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:16px 14px 96px}
+header.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--brand);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.logo svg{width:28px;height:28px}
+h1{font-size:22px;margin:0;line-height:1.15}
+.subtitle{color:var(--muted);font-size:13.5px;margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.stat .num{font-size:26px;font-weight:700;line-height:1.1}
+.stat .lbl{color:var(--muted);font-size:12.5px}
+.stat.alert .num{color:var(--warn)}
+nav.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:600;color:var(--muted)}
+.tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.tab .badge{display:inline-block;min-width:20px;text-align:center;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.tab.active .badge{background:#fff;color:var(--brand-dark)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .grow{flex:1 1 180px}
+.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+select.field{width:auto;flex:0 1 auto}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark)}
+.btn.danger{color:var(--danger);border-color:#efc4c0}
+.btn.small{padding:7px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.item-main{display:flex;gap:12px;align-items:flex-start}
+.item-info{flex:1;min-width:0}
+.item-name{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.item-meta{color:var(--muted);font-size:13px;margin-top:2px}
+.item-notes{color:var(--muted);font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;font-size:12px;font-weight:700;padding:2px 10px;white-space:nowrap}
+.pill.ok{background:var(--brand-soft);color:var(--brand-dark)}
+.pill.low{background:var(--warn-soft);color:var(--warn)}
+.pill.out{background:var(--danger-soft);color:var(--danger)}
+.qtybox{display:flex;align-items:center;gap:8px}
+.qtybtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
+.qtybtn:active{background:var(--brand-soft)}
+.qtyval{min-width:64px;text-align:center}
+.qtyval .n{font-size:20px;font-weight:800;line-height:1.1}
+.qtyval .u{color:var(--muted);font-size:12px}
+.item-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.item-actions .spacer{flex:1}
+.minideal{color:var(--muted);font-size:13px}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);padding:34px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.section-title{font-size:15px;font-weight:800;margin:20px 2px 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.buyrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.buyrow .item-info{flex:1 1 160px}
+.suggest{font-weight:700;color:var(--brand-dark)}
+.buyqty{display:flex;align-items:center;gap:6px}
+.buyqty input{width:70px;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px}
+.extra-form{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.extra-form .field{flex:1 1 160px;width:auto}
+.extra-form input[type=number]{flex:0 0 84px}
+.extra-form input.unit{flex:0 0 100px}
+.check{width:24px;height:24px;accent-color:var(--brand);flex:0 0 auto}
+.done-name{text-decoration:line-through;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel h2{font-size:17px;margin:0 0 6px}
+.panel p{color:var(--muted);font-size:14px;margin:0 0 12px}
+.panel textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.modal-back{position:fixed;inset:0;background:rgba(15,25,20,.5);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal-back.open{display:flex}
+.modal{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px}
+@media(min-width:640px){.modal-back{align-items:center;padding:20px}.modal{border-radius:18px}}
+.modal h2{margin:0 0 14px;font-size:19px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+label.fl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.modal .btnrow{margin-top:18px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#21312a;color:#fff;padding:11px 18px;border-radius:999px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.fab{position:fixed;right:18px;bottom:22px;background:var(--brand);color:#fff;border:none;border-radius:999px;padding:15px 22px;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(21,92,58,.35);z-index:40}
+.fab:hover{background:var(--brand-dark)}
+.hidden{display:none!important}
+@media(max-width:560px){
+  .cards{grid-template-columns:repeat(3,1fr);gap:7px}
+  .stat{padding:10px}.stat .num{font-size:21px}.stat .lbl{font-size:11.5px}
+  .item-main{flex-wrap:wrap}
+  .qtybox{margin-left:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 11.5 12 4l9 7.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9h13v-9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 15.2 2.1 2.1L15.4 13" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <h1>Estoque da Casa</h1>
+      <div class="subtitle">Cadastre o que tem em casa e monte a lista do próximo mercado.</div>
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="stat"><div class="num" id="stat-total">0</div><div class="lbl">itens cadastrados</div></div>
+    <div class="stat alert"><div class="num" id="stat-low">0</div><div class="lbl">acabando ou acabou</div></div>
+    <div class="stat"><div class="num" id="stat-buy">0</div><div class="lbl">na lista de compras</div></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="estoque" role="tab">Estoque</button>
+    <button class="tab" data-view="lista" role="tab">Lista de compras<span class="badge hidden" id="buy-badge">0</span></button>
+    <button class="tab" data-view="backup" role="tab">Backup</button>
+  </nav>
+
+  <section id="view-estoque">
+    <div class="toolbar">
+      <input class="field grow" id="search" type="search" placeholder="Buscar item..." aria-label="Buscar item">
+      <select class="field" id="filter-category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+      <select class="field" id="filter-status" aria-label="Filtrar por situação">
+        <option value="">Tudo</option>
+        <option value="ok">Em estoque</option>
+        <option value="low">Acabando</option>
+        <option value="out">Acabou</option>
+      </select>
+    </div>
+    <div class="list" id="stock-list"></div>
+  </section>
+
+  <section id="view-lista" class="hidden">
+    <div class="btnrow" style="margin:0 0 12px">
+      <button class="btn primary" id="copy-list">Copiar lista</button>
+      <button class="btn" id="share-list">Compartilhar lista</button>
+    </div>
+    <div id="shopping-auto"></div>
+    <div class="section-title">Itens avulsos</div>
+    <form class="extra-form" id="extra-form">
+      <input class="field" id="extra-name" placeholder="Ex.: pilha AA, vela, presente..." required aria-label="Nome do item avulso">
+      <input class="field" id="extra-qty" type="number" min="0" step="any" value="1" aria-label="Quantidade">
+      <input class="field unit" id="extra-unit" placeholder="unidade" value="un" aria-label="Unidade">
+      <button class="btn primary" type="submit">Adicionar</button>
+    </form>
+    <div class="list" id="extras-list" style="margin-top:10px"></div>
+    <div class="btnrow"><button class="btn small hidden" id="clear-done">Limpar avulsos comprados</button></div>
+  </section>
+
+  <section id="view-backup" class="hidden">
+    <div class="panel">
+      <h2>Exportar backup</h2>
+      <p>Os dados ficam salvos neste aparelho. Para levar o estoque para outro aparelho (do celular para o PC, por exemplo), copie o texto abaixo ou baixe o arquivo e importe lá.</p>
+      <textarea id="export-text" readonly aria-label="Texto do backup"></textarea>
+      <div class="btnrow">
+        <button class="btn primary" id="copy-backup">Copiar backup</button>
+        <button class="btn" id="download-backup">Baixar arquivo .json</button>
+        <button class="btn" id="share-backup">Compartilhar</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Importar backup</h2>
+      <p>Cole aqui o texto do backup de outro aparelho, ou escolha o arquivo .json. <strong>A importação substitui</strong> os dados atuais deste aparelho.</p>
+      <textarea id="import-text" placeholder="Cole o backup aqui..." aria-label="Colar backup"></textarea>
+      <div class="btnrow">
+        <button class="btn primary" id="import-paste">Importar texto colado</button>
+        <button class="btn" id="import-file-btn">Importar de arquivo</button>
+        <input type="file" id="import-file" accept=".json,application/json,text/plain" class="hidden">
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="fab-add">+ Novo item</button>
+
+<div class="modal-back" id="item-modal-back">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+    <h2 id="item-modal-title">Novo item</h2>
+    <form id="item-form">
+      <input type="hidden" id="f-id">
+      <div class="form-grid">
+        <div class="full"><label class="fl" for="f-name">Nome *</label><input class="field" id="f-name" required placeholder="Ex.: arroz, detergente, papel higiênico"></div>
+        <div><label class="fl" for="f-category">Categoria</label>
+          <input class="field" id="f-category" list="category-suggestions" placeholder="Ex.: Mercearia">
+          <datalist id="category-suggestions">
+            <option value="Mercearia"></option><option value="Bebidas"></option><option value="Frios e laticínios"></option>
+            <option value="Carnes"></option><option value="Hortifruti"></option><option value="Limpeza"></option>
+            <option value="Higiene"></option><option value="Padaria"></option><option value="Congelados"></option><option value="Outros"></option>
+          </datalist>
+        </div>
+        <div><label class="fl" for="f-location">Onde fica</label><input class="field" id="f-location" placeholder="Ex.: despensa, geladeira"></div>
+        <div><label class="fl" for="f-qty">Quantidade atual</label><input class="field" id="f-qty" type="number" min="0" step="any" value="1"></div>
+        <div><label class="fl" for="f-unit">Unidade</label>
+          <input class="field" id="f-unit" list="unit-suggestions" value="un">
+          <datalist id="unit-suggestions">
+            <option value="un"></option><option value="pacote"></option><option value="kg"></option><option value="g"></option>
+            <option value="L"></option><option value="ml"></option><option value="caixa"></option><option value="lata"></option>
+            <option value="garrafa"></option><option value="rolo"></option><option value="dúzia"></option>
+          </datalist>
+        </div>
+        <div><label class="fl" for="f-min">Estoque mínimo</label><input class="field" id="f-min" type="number" min="0" step="any" value="1"></div>
+        <div><label class="fl" for="f-ideal">Quantidade ideal</label><input class="field" id="f-ideal" type="number" min="0" step="any" value="2"></div>
+        <div class="full"><label class="fl" for="f-notes">Observações</label><input class="field" id="f-notes" placeholder="Ex.: marca preferida, sem açúcar..."></div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:12px 0 0">Quando a quantidade chegar ao mínimo (ou abaixo dele), o item entra sozinho na lista de compras, com sugestão de comprar até a quantidade ideal.</p>
+      <div class="btnrow">
+        <button type="button" class="btn" id="item-cancel">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-back" id="confirm-back">
+  <div class="modal" role="alertdialog" aria-modal="true">
+    <h2 id="confirm-title">Confirmar</h2>
+    <p id="confirm-text" style="color:var(--muted);margin:0"></p>
+    <div class="btnrow">
+      <button class="btn" id="confirm-no">Cancelar</button>
+      <button class="btn primary" id="confirm-yes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/* ---------- Lógica pura (testável) ---------- */
+function num(v, fallback){ var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : (fallback || 0); }
+function statusOf(item){
+  if (item.qty <= 0) return "out";
+  if (item.qty <= item.min) return "low";
+  return "ok";
+}
+function suggestedQty(item){ return Math.max(1, item.ideal - item.qty); }
+function shoppingItems(items){
+  return items.filter(function(it){ return it.qty <= it.min; })
+    .map(function(it){ return { item: it, suggested: suggestedQty(it) }; });
+}
+function fmtQty(n){
+  var r = Math.round(n * 1000) / 1000;
+  return String(r).replace(".", ",");
+}
+function normalizeItem(raw){
+  if (!raw || typeof raw.name !== "string" || !raw.name.trim()) return null;
+  return {
+    id: String(raw.id || ("i" + Math.random().toString(36).slice(2, 10))),
+    name: raw.name.trim(),
+    category: String(raw.category || "").trim(),
+    location: String(raw.location || "").trim(),
+    qty: Math.max(0, num(raw.qty, 0)),
+    unit: String(raw.unit || "un").trim() || "un",
+    min: Math.max(0, num(raw.min, 0)),
+    ideal: Math.max(0, num(raw.ideal, 0)),
+    notes: String(raw.notes || "").trim()
+  };
+}
+function normalizeExtra(raw){
+  if (!raw || typeof raw.name !== "string" || !raw.name.trim()) return null;
+  return {
+    id: String(raw.id || ("e" + Math.random().toString(36).slice(2, 10))),
+    name: raw.name.trim(),
+    qty: Math.max(0, num(raw.qty, 1)),
+    unit: String(raw.unit || "un").trim() || "un",
+    done: !!raw.done
+  };
+}
+function makeBackup(state){
+  return JSON.stringify({ app: "estoque-da-casa", version: 1, exportedAt: new Date().toISOString(),
+    items: state.items, extras: state.extras }, null, 2);
+}
+function parseBackup(text){
+  var data = JSON.parse(text);
+  if (!data || typeof data !== "object") throw new Error("formato inválido");
+  var rawItems = Array.isArray(data.items) ? data.items : null;
+  if (!rawItems) throw new Error("formato inválido");
+  var items = rawItems.map(normalizeItem).filter(Boolean);
+  var extras = (Array.isArray(data.extras) ? data.extras : []).map(normalizeExtra).filter(Boolean);
+  return { items: items, extras: extras };
+}
+function shoppingListText(state){
+  var lines = ["Lista de compras — Estoque da Casa", ""];
+  var auto = shoppingItems(state.items);
+  if (auto.length){
+    lines.push("Repor do estoque:");
+    auto.forEach(function(s){
+      lines.push("- " + s.item.name + ": comprar " + fmtQty(s.suggested) + " " + s.item.unit +
+        " (tem " + fmtQty(s.item.qty) + " em casa)");
+    });
+  }
+  var extras = state.extras.filter(function(e){ return !e.done; });
+  if (extras.length){
+    if (auto.length) lines.push("");
+    lines.push("Itens avulsos:");
+    extras.forEach(function(e){ lines.push("- " + e.name + ": " + fmtQty(e.qty) + " " + e.unit); });
+  }
+  if (!auto.length && !extras.length) lines.push("Nada para comprar no momento.");
+  return lines.join("\n");
+}
+if (typeof window !== "undefined"){
+  window.EstoqueLogic = { statusOf: statusOf, suggestedQty: suggestedQty, shoppingItems: shoppingItems,
+    makeBackup: makeBackup, parseBackup: parseBackup, shoppingListText: shoppingListText,
+    normalizeItem: normalizeItem, normalizeExtra: normalizeExtra, fmtQty: fmtQty };
+}
+
+/* ---------- Estado / persistência ---------- */
+var STORAGE_KEY = "estoqueDaCasa.v1";
+var state = { items: [], extras: [] };
+try {
+  var saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) state = parseBackup(saved);
+} catch (e) { state = { items: [], extras: [] }; }
+function save(){
+  try { localStorage.setItem(STORAGE_KEY, makeBackup(state)); } catch (e) {}
+}
+function uid(prefix){ return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+var $ = function(id){ return document.getElementById(id); };
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+var confirmCallback = null;
+function askConfirm(title, text, yesLabel, cb){
+  $("confirm-title").textContent = title;
+  $("confirm-text").textContent = text;
+  $("confirm-yes").textContent = yesLabel || "Confirmar";
+  confirmCallback = cb;
+  $("confirm-back").classList.add("open");
+}
+$("confirm-no").addEventListener("click", function(){
+  $("confirm-back").classList.remove("open"); confirmCallback = null;
+});
+$("confirm-yes").addEventListener("click", function(){
+  $("confirm-back").classList.remove("open");
+  var cb = confirmCallback; confirmCallback = null;
+  if (cb) cb();
+});
+
+/* ---------- Render ---------- */
+var STATUS_LABEL = { ok: "Em estoque", low: "Acabando", out: "Acabou" };
+function categories(){
+  var seen = {}, out = [];
+  state.items.forEach(function(it){
+    if (it.category && !seen[it.category]){ seen[it.category] = 1; out.push(it.category); }
+  });
+  return out.sort(function(a, b){ return a.localeCompare(b, "pt-BR"); });
+}
+function renderStats(){
+  var low = state.items.filter(function(it){ return statusOf(it) !== "ok"; }).length;
+  var buy = shoppingItems(state.items).length + state.extras.filter(function(e){ return !e.done; }).length;
+  $("stat-total").textContent = state.items.length;
+  $("stat-low").textContent = low;
+  $("stat-buy").textContent = buy;
+  var badge = $("buy-badge");
+  badge.textContent = buy;
+  badge.classList.toggle("hidden", buy === 0);
+}
+function renderCategoryFilter(){
+  var sel = $("filter-category"), current = sel.value;
+  sel.innerHTML = '<option value="">Todas as categorias</option>' +
+    categories().map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("");
+  sel.value = current;
+}
+function renderStock(){
+  var q = $("search").value.trim().toLowerCase();
+  var cat = $("filter-category").value;
+  var st = $("filter-status").value;
+  var items = state.items.filter(function(it){
+    if (cat && it.category !== cat) return false;
+    if (st && statusOf(it) !== st) return false;
+    if (q && (it.name + " " + it.category + " " + it.location).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  }).sort(function(a, b){
+    var order = { out: 0, low: 1, ok: 2 };
+    var d = order[statusOf(a)] - order[statusOf(b)];
+    return d !== 0 ? d : a.name.localeCompare(b.name, "pt-BR");
+  });
+  var box = $("stock-list");
+  if (!state.items.length){
+    box.innerHTML = '<div class="empty"><div class="big">Seu estoque está vazio</div>' +
+      "Toque em <strong>+ Novo item</strong> e cadastre o que você tem em casa: arroz, café, detergente..." +
+      "<br>Quando algo estiver acabando, ele aparece sozinho na lista de compras.</div>";
+    return;
+  }
+  if (!items.length){
+    box.innerHTML = '<div class="empty"><div class="big">Nada encontrado</div>Tente outra busca ou limpe os filtros.</div>';
+    return;
+  }
+  box.innerHTML = items.map(function(it){
+    var s = statusOf(it);
+    var meta = [it.category, it.location].filter(Boolean).join(" · ");
+    return '<article class="item"><div class="item-main">' +
+      '<div class="item-info"><div class="item-name">' + esc(it.name) + '</div>' +
+      (meta ? '<div class="item-meta">' + esc(meta) + "</div>" : "") +
+      (it.notes ? '<div class="item-notes">' + esc(it.notes) + "</div>" : "") +
+      '<div style="margin-top:8px"><span class="pill ' + s + '">' + STATUS_LABEL[s] + "</span></div></div>" +
+      '<div class="qtybox">' +
+        '<button class="qtybtn" data-act="dec" data-id="' + esc(it.id) + '" aria-label="Diminuir ' + esc(it.name) + '">−</button>' +
+        '<div class="qtyval"><div class="n">' + fmtQty(it.qty) + '</div><div class="u">' + esc(it.unit) + "</div></div>" +
+        '<button class="qtybtn" data-act="inc" data-id="' + esc(it.id) + '" aria-label="Aumentar ' + esc(it.name) + '">+</button>' +
+      "</div></div>" +
+      '<div class="item-actions"><span class="minideal">mínimo ' + fmtQty(it.min) + " · ideal " + fmtQty(it.ideal) + " " + esc(it.unit) + "</span>" +
+      '<span class="spacer"></span>' +
+      '<button class="btn small" data-act="edit" data-id="' + esc(it.id) + '">Editar</button>' +
+      '<button class="btn small danger" data-act="del" data-id="' + esc(it.id) + '">Excluir</button>' +
+      "</div></article>";
+  }).join("");
+}
+function renderShopping(){
+  var auto = shoppingItems(state.items);
+  var box = $("shopping-auto");
+  if (!auto.length){
+    box.innerHTML = '<div class="empty"><div class="big">Nada para repor</div>' +
+      "Quando um item chegar ao estoque mínimo, ele aparece aqui automaticamente.</div>";
+  } else {
+    box.innerHTML = '<div class="section-title" style="margin-top:0">Repor do estoque</div><div class="list">' +
+      auto.map(function(s){
+        var it = s.item, st = statusOf(it);
+        var meta = [it.category, it.location].filter(Boolean).join(" · ");
+        return '<article class="item"><div class="buyrow">' +
+          '<div class="item-info"><div class="item-name">' + esc(it.name) + "</div>" +
+          (meta ? '<div class="item-meta">' + esc(meta) + "</div>" : "") +
+          '<div class="item-meta">tem ' + fmtQty(it.qty) + " " + esc(it.unit) + " em casa · " +
+          '<span class="pill ' + st + '">' + STATUS_LABEL[st] + "</span></div>" +
+          '<div class="suggest" style="margin-top:4px">Comprar ' + fmtQty(s.suggested) + " " + esc(it.unit) + "</div></div>" +
+          '<div class="buyqty"><label style="color:var(--muted);font-size:13px">qtd.</label>' +
+          '<input type="number" min="0" step="any" value="' + s.suggested + '" id="buy-' + esc(it.id) + '" aria-label="Quantidade comprada de ' + esc(it.name) + '">' +
+          '<span style="color:var(--muted)">' + esc(it.unit) + "</span></div>" +
+          '<button class="btn primary" data-act="bought" data-id="' + esc(it.id) + '">Comprei</button>' +
+          "</div></article>";
+      }).join("") + "</div>";
+  }
+  var extras = state.extras;
+  $("extras-list").innerHTML = extras.length ? extras.map(function(e){
+    return '<article class="item"><div class="buyrow">' +
+      '<input type="checkbox" class="check" data-act="toggle-extra" data-id="' + esc(e.id) + '"' + (e.done ? " checked" : "") +
+      ' aria-label="Marcar ' + esc(e.name) + ' como comprado">' +
+      '<div class="item-info"><div class="item-name' + (e.done ? " done-name" : "") + '">' + esc(e.name) + "</div>" +
+      '<div class="item-meta">' + fmtQty(e.qty) + " " + esc(e.unit) + "</div></div>" +
+      '<button class="btn small danger" data-act="del-extra" data-id="' + esc(e.id) + '">Excluir</button>' +
+      "</div></article>";
+  }).join("") : "";
+  $("clear-done").classList.toggle("hidden", !extras.some(function(e){ return e.done; }));
+}
+function renderBackup(){ $("export-text").value = makeBackup(state); }
+function renderAll(){ renderStats(); renderCategoryFilter(); renderStock(); renderShopping(); renderBackup(); }
+function findItem(id){ return state.items.filter(function(it){ return it.id === id; })[0]; }
+
+/* ---------- Ações ---------- */
+document.addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-act]") : null;
+  if (!btn) return;
+  var act = btn.getAttribute("data-act"), id = btn.getAttribute("data-id");
+  if (act === "inc" || act === "dec"){
+    var it = findItem(id); if (!it) return;
+    it.qty = Math.max(0, Math.round((it.qty + (act === "inc" ? 1 : -1)) * 1000) / 1000);
+    save(); renderAll();
+    if (act === "dec" && statusOf(it) !== "ok") toast(it.name + " entrou na lista de compras.");
+  } else if (act === "edit"){
+    openItemForm(findItem(id));
+  } else if (act === "del"){
+    var item = findItem(id); if (!item) return;
+    askConfirm("Excluir item", 'Excluir "' + item.name + '" do estoque? Isso não tem volta.', "Excluir", function(){
+      state.items = state.items.filter(function(x){ return x.id !== id; });
+      save(); renderAll(); toast("Item excluído.");
+    });
+  } else if (act === "bought"){
+    var bItem = findItem(id); if (!bItem) return;
+    var input = $("buy-" + id);
+    var qtd = input ? Math.max(0, num(input.value, suggestedQty(bItem))) : suggestedQty(bItem);
+    bItem.qty = Math.round((bItem.qty + qtd) * 1000) / 1000;
+    save(); renderAll();
+    toast("Compra registrada: " + bItem.name + " agora tem " + fmtQty(bItem.qty) + " " + bItem.unit + ".");
+  } else if (act === "del-extra"){
+    state.extras = state.extras.filter(function(x){ return x.id !== id; });
+    save(); renderAll();
+  }
+});
+document.addEventListener("change", function(ev){
+  var el = ev.target;
+  if (el.getAttribute && el.getAttribute("data-act") === "toggle-extra"){
+    var id = el.getAttribute("data-id");
+    state.extras.forEach(function(e){ if (e.id === id) e.done = el.checked; });
+    save(); renderAll();
+  }
+});
+["search", "filter-category", "filter-status"].forEach(function(id){
+  $(id).addEventListener("input", renderStock);
+  $(id).addEventListener("change", renderStock);
+});
+
+/* Abas */
+var tabs = document.querySelectorAll(".tab");
+tabs.forEach(function(tab){
+  tab.addEventListener("click", function(){
+    tabs.forEach(function(t){ t.classList.remove("active"); });
+    tab.classList.add("active");
+    ["estoque", "lista", "backup"].forEach(function(v){
+      $("view-" + v).classList.toggle("hidden", v !== tab.getAttribute("data-view"));
+    });
+    $("fab-add").classList.toggle("hidden", tab.getAttribute("data-view") !== "estoque");
+    if (tab.getAttribute("data-view") === "backup") renderBackup();
+  });
+});
+
+/* Formulário de item */
+function openItemForm(item){
+  $("item-modal-title").textContent = item ? "Editar item" : "Novo item";
+  $("f-id").value = item ? item.id : "";
+  $("f-name").value = item ? item.name : "";
+  $("f-category").value = item ? item.category : "";
+  $("f-location").value = item ? item.location : "";
+  $("f-qty").value = item ? item.qty : 1;
+  $("f-unit").value = item ? item.unit : "un";
+  $("f-min").value = item ? item.min : 1;
+  $("f-ideal").value = item ? item.ideal : 2;
+  $("f-notes").value = item ? item.notes : "";
+  $("item-modal-back").classList.add("open");
+  setTimeout(function(){ $("f-name").focus(); }, 50);
+}
+$("fab-add").addEventListener("click", function(){ openItemForm(null); });
+$("item-cancel").addEventListener("click", function(){ $("item-modal-back").classList.remove("open"); });
+$("item-modal-back").addEventListener("click", function(ev){
+  if (ev.target === this) this.classList.remove("open");
+});
+$("item-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var data = normalizeItem({
+    id: $("f-id").value || uid("i"),
+    name: $("f-name").value, category: $("f-category").value, location: $("f-location").value,
+    qty: $("f-qty").value, unit: $("f-unit").value, min: $("f-min").value,
+    ideal: $("f-ideal").value, notes: $("f-notes").value
+  });
+  if (!data){ toast("Dê um nome ao item."); return; }
+  if (data.ideal < data.min) data.ideal = data.min;
+  var idx = -1;
+  state.items.forEach(function(it, i){ if (it.id === data.id) idx = i; });
+  if (idx >= 0) state.items[idx] = data; else state.items.push(data);
+  save(); renderAll();
+  $("item-modal-back").classList.remove("open");
+  toast(idx >= 0 ? "Item atualizado." : "Item cadastrado.");
+});
+
+/* Itens avulsos */
+$("extra-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var extra = normalizeExtra({ id: uid("e"), name: $("extra-name").value,
+    qty: $("extra-qty").value, unit: $("extra-unit").value, done: false });
+  if (!extra) return;
+  state.extras.push(extra);
+  $("extra-name").value = ""; $("extra-qty").value = 1;
+  save(); renderAll(); toast("Item avulso adicionado.");
+});
+$("clear-done").addEventListener("click", function(){
+  state.extras = state.extras.filter(function(e){ return !e.done; });
+  save(); renderAll(); toast("Avulsos comprados removidos.");
+});
+
+/* Copiar / compartilhar */
+function copyText(text, okMsg){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg); }
+    catch (e) { toast("Não consegui copiar automaticamente. Selecione o texto e copie."); }
+    document.body.removeChild(ta);
+  }
+  if (window.AndroidBridge && AndroidBridge.copyText){
+    AndroidBridge.copyText(text); toast(okMsg); return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  } else fallback();
+}
+function shareText(title, text){
+  if (window.AndroidBridge && AndroidBridge.shareText){ AndroidBridge.shareText(title, text); return; }
+  if (navigator.share){
+    navigator.share({ title: title, text: text }).catch(function(){});
+  } else copyText(text, "Texto copiado — cole onde quiser compartilhar.");
+}
+$("copy-list").addEventListener("click", function(){
+  copyText(shoppingListText(state), "Lista de compras copiada.");
+});
+$("share-list").addEventListener("click", function(){
+  shareText("Lista de compras", shoppingListText(state));
+});
+
+/* Backup */
+function backupFilename(){
+  var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return "estoque-da-casa-backup-" + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + ".json";
+}
+$("copy-backup").addEventListener("click", function(){
+  copyText(makeBackup(state), "Backup copiado. Cole no outro aparelho para importar.");
+});
+$("download-backup").addEventListener("click", function(){
+  var text = makeBackup(state), name = backupFilename();
+  if (window.AndroidBridge && AndroidBridge.saveFile){
+    AndroidBridge.saveFile(name, text); return;
+  }
+  var blob = new Blob([text], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast("Arquivo de backup baixado.");
+});
+$("share-backup").addEventListener("click", function(){
+  shareText("Backup do Estoque da Casa", makeBackup(state));
+});
+function importFromText(text){
+  var parsed;
+  try { parsed = parseBackup(text); }
+  catch (e){ toast("Backup inválido. Confira se copiou o texto inteiro."); return; }
+  askConfirm("Importar backup",
+    "Isso substitui os dados atuais deste aparelho por " + parsed.items.length +
+    " item(ns) do backup. Continuar?", "Importar", function(){
+      state = parsed; save(); renderAll();
+      $("import-text").value = "";
+      toast("Backup importado com sucesso.");
+    });
+}
+$("import-paste").addEventListener("click", function(){
+  var text = $("import-text").value.trim();
+  if (!text){ toast("Cole o texto do backup primeiro."); return; }
+  importFromText(text);
+});
+$("import-file-btn").addEventListener("click", function(){ $("import-file").click(); });
+$("import-file").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){ importFromText(String(reader.result || "")); };
+  reader.onerror = function(){ toast("Não consegui ler o arquivo."); };
+  reader.readAsText(file);
+  this.value = "";
+});
+
+renderAll();
+</script>
+</body>
+</html>
