@@ -1,0 +1,59 @@
+{
+  "author": "Estoque da Casa",
+  "build": {
+    "appId": "com.estoquedacasa.app",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "app/**",
+      "icon.ico",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "EstoqueDaCasa-Windows-Instalador.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false,
+      "perMachine": false,
+      "shortcutName": "Estoque da Casa",
+      "uninstallDisplayName": "Estoque da Casa"
+    },
+    "productName": "Estoque da Casa",
+    "win": {
+      "icon": "icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "extraResources": [
+      {
+        "from": "icon.ico",
+        "to": "icon.ico"
+      }
+    ]
+  },
+  "description": "Estoque de compras de mercado da casa: cadastre o que tem em casa e gere a lista do próximo mês.",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "resedit": "^3.1.1"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "estoque-da-casa",
+  "scripts": {
+    "dist": "bash ../scripts/build-windows.sh",
+    "start": "electron .",
+    "test": "node ../tests/logic.test.js"
+  },
+  "version": "1.0.0"
+}
