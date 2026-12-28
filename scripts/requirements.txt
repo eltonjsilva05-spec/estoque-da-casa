@@ -1,0 +1,2 @@
+# Dependência apenas de build: gerar os ícones (scripts/make-icons.py).
+Pillow>=10.0
