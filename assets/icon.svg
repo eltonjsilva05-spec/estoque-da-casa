@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Ícone do Estoque da Casa">
+  <rect width="1024" height="1024" rx="200" fill="#1e7a4f"/>
+  <g fill="none" stroke="#ffffff" stroke-width="74" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M232 470 L512 238 L792 470"/>
+    <path d="M320 430 L320 790 L704 790 L704 430"/>
+    <path d="M428 628 L492 692 L612 548" stroke-width="66"/>
+  </g>
+</svg>
